@@ -14,6 +14,18 @@ export class GameService {
     async getAllGames() {
         return gameRepository.findAll();
     }
+
+    async updateGame(id: number, data: CreateGameDto) {
+        const existingGame = await gameRepository.findByCode(data.code);
+        if (existingGame && existingGame.id !== id) {
+            throw new Error(`Ya existe otro juego registrado con el código "${data.code}"`);
+        }
+        return gameRepository.update(id, data);
+    }
+
+    async deleteGame(id: number) {
+        return gameRepository.delete(id);
+    }
 }
 
 export const gameService = new GameService();

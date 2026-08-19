@@ -24,6 +24,29 @@ export class CategoriesRepository {
             where: { slug },
         });
     }
+
+    async findById(id: number) {
+        return prisma.category.findUnique({
+            where: { id },
+        });
+    }
+
+    async update(id: number, data: CreateCategoriesDto) {
+        return prisma.category.update({
+            where: { id },
+            data: {
+                slug: data.slug!,
+                name: data.name,
+                active: data.active,
+            },
+        });
+    }
+
+    async delete(id: number) {
+        return prisma.category.delete({
+            where: { id },
+        });
+    }
 }
 
 export const categoriesRepository = new CategoriesRepository();

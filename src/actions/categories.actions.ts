@@ -28,7 +28,29 @@ export const createCategoryAction = async (data: CreateCategoriesDto) => {
     }
 };
 
-// 3. Test de prueba
+// 3. Editar categoría
+export const updateCategoryAction = async (id: number, data: CreateCategoriesDto) => {
+    try {
+        const updatedCategory = await categoryService.updateCategory(id, data);
+        revalidatePath('/admin/categories');
+        return { success: true, data: updatedCategory };
+    } catch (error: any) {
+        return { success: false, error: error.message || 'Error al actualizar la categoría' };
+    }
+};
+
+// 4. Eliminar categoría
+export const deleteCategoryAction = async (id: number) => {
+    try {
+        const deleted = await categoryService.deleteCategory(id);
+        revalidatePath('/admin/categories');
+        return { success: true, data: deleted };
+    } catch (error: any) {
+        return { success: false, error: error.message || 'Error al eliminar la categoría' };
+    }
+};
+
+// 5. Test de prueba
 export const testCategoriesAction = async () => {
     return { success: true, message: 'Categories action is ready' };
 };

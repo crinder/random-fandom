@@ -17,7 +17,7 @@ export default function CategoriesAdminPage() {
 
       {/* List Section */}
       <div className="lg:col-span-7">
-        <CategoryList state={state} />
+        <CategoryList state={state} actions={actions} />
       </div>
     </div>
   );

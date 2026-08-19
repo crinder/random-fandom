@@ -14,6 +14,7 @@ interface SubCategoryFormProps {
     isPending: boolean;
     formError: string | null;
     formSuccess: string | null;
+    editingId: number | null;
   };
   actions: {
     setCategoryId: (val: string) => void;
@@ -21,12 +22,13 @@ interface SubCategoryFormProps {
     setSlug: (val: string) => void;
     setActive: (val: boolean) => void;
     handleSubmit: (e: React.FormEvent) => void;
+    cancelEdit: () => void;
   };
 }
 
 export default function SubCategoryForm({ state, actions }: SubCategoryFormProps) {
-  const { categories, categoryId, name, slug, active, isPending, formError, formSuccess } = state;
-  const { setCategoryId, setName, setSlug, setActive, handleSubmit } = actions;
+  const { categories, categoryId, name, slug, active, isPending, formError, formSuccess, editingId } = state;
+  const { setCategoryId, setName, setSlug, setActive, handleSubmit, cancelEdit } = actions;
 
   return (
     <div className="relative w-full">
@@ -34,11 +36,22 @@ export default function SubCategoryForm({ state, actions }: SubCategoryFormProps
       <div className="absolute -inset-1 rounded-[34px] bg-gradient-to-r from-[#8c52ff]/20 via-[#ff74c3]/15 to-[#8c52ff]/20 blur-xl" />
 
       <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.065] p-6 shadow-2xl backdrop-blur-2xl sm:p-8">
-        <div className="mb-6 flex items-center gap-2">
-          <Ticket className="h-5 w-5 text-[#ff74c3]" />
-          <span className="text-sm font-bold uppercase tracking-widest text-white/60">
-            Nueva Subcategoría
-          </span>
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Ticket className="h-5 w-5 text-[#ff74c3]" />
+            <span className="text-sm font-bold uppercase tracking-widest text-white/60">
+              {editingId !== null ? "Editar Subcategoría" : "Nueva Subcategoría"}
+            </span>
+          </div>
+          {editingId !== null && (
+            <button
+              type="button"
+              onClick={cancelEdit}
+              className="text-xs font-bold text-white/40 hover:text-white/80 uppercase tracking-widest transition-all cursor-pointer"
+            >
+              Cancelar
+            </button>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -189,12 +202,12 @@ export default function SubCategoryForm({ state, actions }: SubCategoryFormProps
             {isPending ? (
               <>
                 <RotateCw className="h-4 w-4 animate-spin" />
-                <span>CREANDO SUBCATEGORÍA...</span>
+                <span>{editingId !== null ? "GUARDANDO..." : "CREANDO SUBCATEGORÍA..."}</span>
               </>
             ) : (
               <>
                 <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
-                <span>REGISTRAR SUBCATEGORÍA</span>
+                <span>{editingId !== null ? "GUARDAR CAMBIOS" : "REGISTRAR SUBCATEGORÍA"}</span>
               </>
             )}
           </motion.button>

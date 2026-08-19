@@ -19,6 +19,15 @@ export class PrizesRepository {
     async findAll() {
         return prisma.prize.findMany({
             where: { active: true },
+            include: {
+                plan: {
+                    include: {
+                        game: true,
+                        category: true,
+                        subcategory: true,
+                    }
+                }
+            },
             orderBy: { id: 'asc' },
         });
     }

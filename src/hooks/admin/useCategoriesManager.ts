@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useTransition } from "react";
-import { createCategoryAction, getCategoriesAction } from "@/actions/categories.actions";
+import { createCategoryAction, getCategoriesAction, updateCategoryAction, deleteCategoryAction } from "@/actions/categories.actions";
 import { CreateCategoriesDto } from "@/types/categories.types";
 
 export const useCategoriesManager = () => {
@@ -12,6 +12,7 @@ export const useCategoriesManager = () => {
   const [isPending, startTransition] = useTransition();
 
   // Form states
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [active, setActive] = useState(true);
@@ -34,6 +35,41 @@ export const useCategoriesManager = () => {
     fetchCategories();
   }, []);
 
+  const startEdit = (cat: any) => {
+    setEditingId(cat.id);
+    setName(cat.name);
+    setSlug(cat.slug || "");
+    setActive(cat.active);
+    setFormError(null);
+    setFormSuccess(null);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setName("");
+    setSlug("");
+    setActive(true);
+    setFormError(null);
+    setFormSuccess(null);
+  };
+
+  const handleDelete = (id: number) => {
+    if (!confirm("¿Estás seguro de que deseas eliminar esta categoría?")) return;
+    startTransition(async () => {
+      try {
+        const result = await deleteCategoryAction(id);
+        if (result.success) {
+          setFormSuccess("Categoría eliminada correctamente");
+          fetchCategories();
+        } else {
+          setFormError(result.error || "Ocurrió un error al intentar eliminar la categoría");
+        }
+      } catch (err: any) {
+        setFormError(err.message || "Error al intentar eliminar la categoría");
+      }
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -52,19 +88,23 @@ export const useCategoriesManager = () => {
 
     startTransition(async () => {
       try {
-        const result = await createCategoryAction(payload);
+        const result = editingId !== null
+          ? await updateCategoryAction(editingId, payload)
+          : await createCategoryAction(payload);
+
         if (result.success) {
-          setFormSuccess(`¡Categoría "${payload.name}" registrada correctamente!`);
-          setName("");
-          setSlug("");
-          setActive(true);
+          setFormSuccess(editingId !== null
+            ? `¡Categoría "${payload.name}" actualizada correctamente!`
+            : `¡Categoría "${payload.name}" registrado correctamente!`
+          );
+          cancelEdit();
           // Refresh list
           fetchCategories();
         } else {
-          setFormError(result.error || "Ocurrió un error inesperado al crear la categoría");
+          setFormError(result.error || "Ocurrió un error inesperado al guardar la categoría");
         }
       } catch (err: any) {
-        setFormError(err.message || "Error de red al intentar registrar la categoría");
+        setFormError(err.message || "Error de red al intentar guardar la categoría");
       }
     });
   };
@@ -76,6 +116,7 @@ export const useCategoriesManager = () => {
       formError,
       formSuccess,
       isPending,
+      editingId,
       name,
       slug,
       active,
@@ -88,6 +129,9 @@ export const useCategoriesManager = () => {
       setFormSuccess,
       handleSubmit,
       fetchCategories,
+      startEdit,
+      cancelEdit,
+      handleDelete,
     },
   };
 };

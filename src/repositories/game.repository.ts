@@ -24,6 +24,29 @@ export class GameRepository {
             where: { code },
         });
     }
+
+    async findById(id: number) {
+        return prisma.game.findUnique({
+            where: { id },
+        });
+    }
+
+    async update(id: number, data: CreateGameDto) {
+        return prisma.game.update({
+            where: { id },
+            data: {
+                code: data.code,
+                name: data.name,
+                active: data.active,
+            },
+        });
+    }
+
+    async delete(id: number) {
+        return prisma.game.delete({
+            where: { id },
+        });
+    }
 }
 
 export const gameRepository = new GameRepository();

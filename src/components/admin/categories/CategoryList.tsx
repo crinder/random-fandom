@@ -3,16 +3,22 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RotateCw, Zap } from "lucide-react";
+import Link from "next/link";
 
 interface CategoryListProps {
   state: {
     categories: any[];
     loading: boolean;
   };
+  actions: {
+    startEdit: (cat: any) => void;
+    handleDelete: (id: number) => void;
+  };
 }
 
-export default function CategoryList({ state }: CategoryListProps) {
+export default function CategoryList({ state, actions }: CategoryListProps) {
   const { categories, loading } = state;
+  const { startEdit, handleDelete } = actions;
 
   return (
     <div className="flex flex-col gap-5 h-full">
@@ -47,46 +53,81 @@ export default function CategoryList({ state }: CategoryListProps) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AnimatePresence>
               {categories.map((category) => (
-                <motion.div
-                  key={category.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  whileHover={{ y: -3 }}
-                  className="group flex flex-col gap-4 rounded-2xl border border-white/8 bg-white/[0.035] p-5 transition-all hover:border-white/15 hover:bg-white/[0.06]"
-                  style={{
-                    boxShadow: category.active ? "0 0 25px rgba(255,116,195,.04)" : "none",
-                  }}
-                >
-                  <div className="flex items-start justify-between">
-                    <div
-                      className="flex h-10 w-10 items-center justify-center rounded-xl text-lg transition-transform group-hover:scale-110"
-                      style={{
-                        background: category.active ? "rgba(140,82,255,0.12)" : "rgba(255,255,255,0.05)",
-                        border: category.active ? "1px solid rgba(140,82,255,0.2)" : "1px solid rgba(255,255,255,0.08)",
-                      }}
-                    >
-                      📁
+                <Link key={category.id} href="/admin/subcategories" className="block">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    whileHover={{ y: -3 }}
+                    className="group flex flex-col gap-4 rounded-2xl border border-white/8 bg-white/[0.035] p-5 transition-all hover:border-white/15 hover:bg-white/[0.06] cursor-pointer"
+                    style={{
+                      boxShadow: category.active ? "0 0 25px rgba(255,116,195,.04)" : "none",
+                    }}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div
+                        className="flex h-10 w-10 items-center justify-center rounded-xl text-lg transition-transform group-hover:scale-110"
+                        style={{
+                          background: category.active ? "rgba(140,82,255,0.12)" : "rgba(255,255,255,0.05)",
+                          border: category.active ? "1px solid rgba(140,82,255,0.2)" : "1px solid rgba(255,255,255,0.08)",
+                        }}
+                      >
+                        📁
+                      </div>
+
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                          category.active
+                            ? "bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,.15)]"
+                            : "bg-white/5 border border-white/10 text-white/40"
+                        }`}
+                      >
+                        {category.active ? "Activa" : "Inactiva"}
+                      </span>
                     </div>
 
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                        category.active
-                          ? "bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,.15)]"
-                          : "bg-white/5 border border-white/10 text-white/40"
-                      }`}
-                    >
-                      {category.active ? "Activa" : "Inactiva"}
-                    </span>
-                  </div>
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-sm font-black">{category.name}</p>
+                        <span className="text-[10px] text-[#ff74c3] font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shrink-0">
+                          Subcategorías &rarr;
+                        </span>
+                      </div>
+                    </div>
 
-                  <div>
-                    <p className="truncate text-sm font-black">{category.name}</p>
-                    <p className="text-[10px] font-mono tracking-wider text-white/30 mt-1">
-                      Slug: {category.slug}
-                    </p>
-                  </div>
-                </motion.div>
+                    {/* Footer Action buttons row */}
+                    <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3">
+                      <p className="text-[10px] font-mono tracking-wider text-white/30 truncate max-w-[125px]">
+                        Slug: {category.slug}
+                      </p>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            startEdit(category);
+                          }}
+                          className="rounded-lg bg-white/[0.03] border border-white/5 p-1.5 text-xs font-bold text-white/40 transition-all hover:bg-white/[0.08] hover:text-white/80 cursor-pointer"
+                          title="Editar categoría"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleDelete(category.id);
+                          }}
+                          className="rounded-lg bg-red-500/5 border border-red-500/10 p-1.5 text-xs font-bold text-red-400/50 transition-all hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                          title="Eliminar categoría"
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
               ))}
             </AnimatePresence>
           </div>

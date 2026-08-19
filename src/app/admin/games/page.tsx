@@ -16,7 +16,7 @@ export default function GamesAdminPage() {
 
             {/* List Section */}
             <div className="lg:col-span-7">
-                <GameList state={state} />
+                <GameList state={state} actions={actions} />
             </div>
         </div>
     );

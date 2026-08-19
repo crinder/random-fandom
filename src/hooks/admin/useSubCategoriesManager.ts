@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useTransition } from "react";
-import { createSubCategoryAction, getSubCategoriesAction } from "@/actions/subcategories.actions";
+import { createSubCategoryAction, getSubCategoriesAction, updateSubCategoryAction, deleteSubCategoryAction } from "@/actions/subcategories.actions";
 import { getCategoriesAction } from "@/actions/categories.actions";
 import { CreateSubCategoriesDto } from "@/types/subcategories.types";
 
@@ -14,6 +14,7 @@ export const useSubCategoriesManager = () => {
   const [isPending, startTransition] = useTransition();
 
   // Form states
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState<string>("");
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -54,6 +55,43 @@ export const useSubCategoriesManager = () => {
     loadData();
   }, []);
 
+  const startEdit = (sub: any) => {
+    setEditingId(sub.id);
+    setCategoryId(String(sub.categoryId));
+    setName(sub.name);
+    setSlug(sub.slug || "");
+    setActive(sub.active);
+    setFormError(null);
+    setFormSuccess(null);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setCategoryId("");
+    setName("");
+    setSlug("");
+    setActive(true);
+    setFormError(null);
+    setFormSuccess(null);
+  };
+
+  const handleDelete = (id: number) => {
+    if (!confirm("¿Estás seguro de que deseas eliminar esta subcategoría?")) return;
+    startTransition(async () => {
+      try {
+        const result = await deleteSubCategoryAction(id);
+        if (result.success) {
+          setFormSuccess("Subcategoría eliminada correctamente");
+          fetchSubCategories();
+        } else {
+          setFormError(result.error || "Ocurrió un error al intentar eliminar la subcategoría");
+        }
+      } catch (err: any) {
+        setFormError(err.message || "Error al intentar eliminar la subcategoría");
+      }
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -77,20 +115,23 @@ export const useSubCategoriesManager = () => {
 
     startTransition(async () => {
       try {
-        const result = await createSubCategoryAction(payload);
+        const result = editingId !== null
+          ? await updateSubCategoryAction(editingId, payload)
+          : await createSubCategoryAction(payload);
+
         if (result.success) {
-          setFormSuccess(`¡Subcategoría "${payload.name}" registrada correctamente!`);
-          setName("");
-          setSlug("");
-          setCategoryId("");
-          setActive(true);
+          setFormSuccess(editingId !== null
+            ? `¡Subcategoría "${payload.name}" actualizada correctamente!`
+            : `¡Subcategoría "${payload.name}" registrada correctamente!`
+          );
+          cancelEdit();
           // Refresh list
           fetchSubCategories();
         } else {
-          setFormError(result.error || "Ocurrió un error inesperado al crear la subcategoría");
+          setFormError(result.error || "Ocurrió un error inesperado al guardar la subcategoría");
         }
       } catch (err: any) {
-        setFormError(err.message || "Error de red al intentar registrar la subcategoría");
+        setFormError(err.message || "Error de red al intentar guardar la subcategoría");
       }
     });
   };
@@ -107,6 +148,7 @@ export const useSubCategoriesManager = () => {
       formError,
       formSuccess,
       isPending,
+      editingId,
       categoryId,
       name,
       slug,
@@ -121,6 +163,9 @@ export const useSubCategoriesManager = () => {
       setFormSuccess,
       handleSubmit,
       loadData,
+      startEdit,
+      cancelEdit,
+      handleDelete,
     },
   };
 };

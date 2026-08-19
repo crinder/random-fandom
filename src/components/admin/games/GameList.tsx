@@ -10,10 +10,15 @@ interface GameListProps {
     games: any[];
     loading: boolean;
   };
+  actions: {
+    startEdit: (game: any) => void;
+    handleDelete: (id: number) => void;
+  };
 }
 
-export default function GameList({ state }: GameListProps) {
+export default function GameList({ state, actions }: GameListProps) {
   const { games, loading } = state;
+  const { startEdit, handleDelete } = actions;
 
   return (
     <div className="flex flex-col gap-5 h-full">
@@ -87,9 +92,38 @@ export default function GameList({ state }: GameListProps) {
                           Configurar &rarr;
                         </span>
                       </div>
-                      <p className="text-[10px] font-mono tracking-wider text-white/30 mt-1 uppercase">
+                    </div>
+
+                    {/* Footer Row with Code & Action buttons */}
+                    <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3">
+                      <p className="text-[10px] font-mono tracking-wider text-white/30 uppercase">
                         Cod: {game.code}
                       </p>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            startEdit(game);
+                          }}
+                          className="rounded-lg bg-white/[0.03] border border-white/5 p-1.5 text-xs font-bold text-white/40 transition-all hover:bg-white/[0.08] hover:text-white/80 cursor-pointer"
+                          title="Editar juego"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleDelete(game.id);
+                          }}
+                          className="rounded-lg bg-red-500/5 border border-red-500/10 p-1.5 text-xs font-bold text-red-400/50 transition-all hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                          title="Eliminar juego"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </div>
                   </motion.div>
                 </Link>

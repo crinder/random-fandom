@@ -9,6 +9,14 @@ export class PlansService {
     async getAllPlans() {
         return plansRepository.findAll();
     }
+
+    async updatePlans(id: number, data: CreatePlansDto) {
+        return plansRepository.update(id, data);
+    }
+
+    async deletePlans(id: number) {
+        return plansRepository.delete(id);
+    }
 }
 
 export const plansService = new PlansService();

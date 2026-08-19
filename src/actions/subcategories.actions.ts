@@ -23,6 +23,26 @@ export const getSubCategoriesAction = async () => {
     }
 };
 
+export const updateSubCategoryAction = async (id: number, data: CreateSubCategoriesDto) => {
+    try {
+        const updatedSubCategory = await subCategoryService.updateSubCategory(id, data);
+        revalidatePath('/admin/subcategories');
+        return { success: true, data: updatedSubCategory };
+    } catch (error: any) {
+        return { success: false, error: error.message || 'Error al actualizar la subcategoría' };
+    }
+};
+
+export const deleteSubCategoryAction = async (id: number) => {
+    try {
+        const deleted = await subCategoryService.deleteSubCategory(id);
+        revalidatePath('/admin/subcategories');
+        return { success: true, data: deleted };
+    } catch (error: any) {
+        return { success: false, error: error.message || 'Error al eliminar la subcategoría' };
+    }
+};
+
 export const testSubCategoriesAction = async () => {
     return { success: true, message: 'SubCategories action is ready' };
 };

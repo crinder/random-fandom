@@ -9,10 +9,15 @@ interface SubCategoryListProps {
     subcategories: any[];
     loading: boolean;
   };
+  actions: {
+    startEdit: (subcat: any) => void;
+    handleDelete: (id: number) => void;
+  };
 }
 
-export default function SubCategoryList({ state }: SubCategoryListProps) {
+export default function SubCategoryList({ state, actions }: SubCategoryListProps) {
   const { subcategories, loading } = state;
+  const { startEdit, handleDelete } = actions;
 
   return (
     <div className="flex flex-col gap-5 h-full">
@@ -89,10 +94,30 @@ export default function SubCategoryList({ state }: SubCategoryListProps) {
                         Cat: {subcat.category.name}
                       </p>
                     )}
-                    
-                    <p className="text-[10px] font-mono tracking-wider text-white/30 mt-0.5">
+                  </div>
+
+                  {/* Footer Row with Slug and Edit/Delete buttons */}
+                  <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3">
+                    <p className="text-[10px] font-mono tracking-wider text-white/30 truncate max-w-[125px]">
                       Slug: {subcat.slug}
                     </p>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => startEdit(subcat)}
+                        className="rounded-lg bg-white/[0.03] border border-white/5 p-1.5 text-xs font-bold text-white/40 transition-all hover:bg-white/[0.08] hover:text-white/80 cursor-pointer"
+                        title="Editar subcategoría"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        onClick={() => handleDelete(subcat.id)}
+                        className="rounded-lg bg-red-500/5 border border-red-500/10 p-1.5 text-xs font-bold text-red-400/50 transition-all hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                        title="Eliminar subcategoría"
+                      >
+                        🗑️
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               ))}

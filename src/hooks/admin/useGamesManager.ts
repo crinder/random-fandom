@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useTransition } from "react";
-import { createGameAction, getGames } from "@/actions/game.actions";
+import { createGameAction, getGames, updateGameAction, deleteGameAction } from "@/actions/game.actions";
 import { CreateGameDto } from "@/types/game.types";
 
 export const useGamesManager = () => {
@@ -12,6 +12,7 @@ export const useGamesManager = () => {
   const [isPending, startTransition] = useTransition();
 
   // Form states
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [active, setActive] = useState(true);
@@ -33,6 +34,41 @@ export const useGamesManager = () => {
   useEffect(() => {
     fetchGames();
   }, []);
+
+  const startEdit = (game: any) => {
+    setEditingId(game.id);
+    setCode(game.code);
+    setName(game.name);
+    setActive(game.active);
+    setFormError(null);
+    setFormSuccess(null);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setCode("");
+    setName("");
+    setActive(true);
+    setFormError(null);
+    setFormSuccess(null);
+  };
+
+  const handleDelete = (id: number) => {
+    if (!confirm("¿Estás seguro de que deseas eliminar este juego?")) return;
+    startTransition(async () => {
+      try {
+        const result = await deleteGameAction(id);
+        if (result.success) {
+          setFormSuccess("Juego eliminado correctamente");
+          fetchGames();
+        } else {
+          setFormError(result.error || "Ocurrió un error al intentar eliminar el juego");
+        }
+      } catch (err: any) {
+        setFormError(err.message || "Error al intentar eliminar el juego");
+      }
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,19 +92,23 @@ export const useGamesManager = () => {
 
     startTransition(async () => {
       try {
-        const result = await createGameAction(payload);
+        const result = editingId !== null
+          ? await updateGameAction(editingId, payload)
+          : await createGameAction(payload);
+
         if (result.success) {
-          setFormSuccess(`¡Juego "${payload.name}" registrado correctamente!`);
-          setCode("");
-          setName("");
-          setActive(true);
+          setFormSuccess(editingId !== null
+            ? `¡Juego "${payload.name}" actualizado correctamente!`
+            : `¡Juego "${payload.name}" registrado correctamente!`
+          );
+          cancelEdit();
           // Refresh list
           fetchGames();
         } else {
-          setFormError(result.error || "Ocurrió un error inesperado al crear el juego");
+          setFormError(result.error || "Ocurrió un error inesperado al guardar el juego");
         }
       } catch (err: any) {
-        setFormError(err.message || "Error de red al intentar registrar el juego");
+        setFormError(err.message || "Error de red al intentar guardar el juego");
       }
     });
   };
@@ -80,6 +120,7 @@ export const useGamesManager = () => {
       formError,
       formSuccess,
       isPending,
+      editingId,
       code,
       name,
       active,
@@ -92,6 +133,9 @@ export const useGamesManager = () => {
       setFormSuccess,
       handleSubmit,
       fetchGames,
+      startEdit,
+      cancelEdit,
+      handleDelete,
     },
   };
 };

@@ -9,6 +9,14 @@ export class PrizesService {
     async getAllPrizes() {
         return prizesRepository.findAll();
     }
+
+    async updatePrize(id: number, data: CreatePrizesDto) {
+        return prizesRepository.update(id, data);
+    }
+
+    async deletePrize(id: number) {
+        return prizesRepository.delete(id);
+    }
 }
 
 export const prizesService = new PrizesService();

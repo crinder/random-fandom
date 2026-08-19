@@ -1,4 +1,4 @@
-import { gameSessionRepository } from '@/repositories/game_sessions.repository.js';
+import { gameSessionRepository } from '@/repositories/game_sessions.repository';
 import { CreateGameSessionDto } from '@/types/game_sessions.types';
 
 export class GameSessionService {

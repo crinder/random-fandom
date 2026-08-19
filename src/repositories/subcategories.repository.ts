@@ -16,6 +16,7 @@ export class SubCategoriesRepository {
     async findAll() {
         return prisma.subcategory.findMany({
             where: { active: true },
+            include: { category: true },
             orderBy: { id: 'asc' },
         });
     }

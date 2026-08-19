@@ -1,4 +1,4 @@
-import { plansRepository } from '@/repositories/plans.repository.js';
+import { plansRepository } from '@/repositories/plans.repository';
 import { CreatePlansDto } from '@/types/plans.types';
 
 export class PlansService {

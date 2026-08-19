@@ -1,6 +1,6 @@
-import { subcategoriesRepository } from '@/repositories/subcategories.repository.js';
+import { subcategoriesRepository } from '@/repositories/subcategories.repository';
 import { CreateSubCategoriesDto } from '@/types/subcategories.types';
-import { generateSlug } from '@/utils/utils.js';
+import { generateSlug } from '@/utils/utils';
 
 export class SubCategoryService {
     async createSubCategory(data: CreateSubCategoriesDto) {

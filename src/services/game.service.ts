@@ -1,4 +1,4 @@
-import { gameRepository } from '@/repositories/game.repository.js';
+import { gameRepository } from '@/repositories/game.repository';
 import { CreateGameDto } from '@/types/game.types';
 
 export class GameService {

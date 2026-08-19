@@ -1,4 +1,4 @@
-import { sessionPrizesRepository } from '@/repositories/session_prizes.repository.js';
+import { sessionPrizesRepository } from '@/repositories/session_prizes.repository';
 import { CreateSessionPrizesDto } from '@/types/session_prizes.types';
 
 export class SessionPrizesService {

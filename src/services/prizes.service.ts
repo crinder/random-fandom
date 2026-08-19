@@ -1,4 +1,4 @@
-import { prizesRepository } from '@/repositories/prizes.repository.js';
+import { prizesRepository } from '@/repositories/prizes.repository';
 import { CreatePrizesDto } from '@/types/prizes.types';
 
 export class PrizesService {

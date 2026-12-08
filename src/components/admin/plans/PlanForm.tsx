@@ -8,8 +8,10 @@ interface PlanFormProps {
   state: {
     games: any[];
     categories: any[];
+    subcategories: any[];
     gameId: string;
     categoryId: string;
+    subcategoryId: string;
     name: string;
     price: string;
     spinsCount: string;
@@ -22,6 +24,7 @@ interface PlanFormProps {
   actions: {
     setGameId: (val: string) => void;
     setCategoryId: (val: string) => void;
+    setSubcategoryId: (val: string) => void;
     setName: (val: string) => void;
     setPrice: (val: string) => void;
     setSpinsCount: (val: string) => void;
@@ -35,8 +38,10 @@ export default function PlanForm({ state, actions }: PlanFormProps) {
   const {
     games,
     categories,
+    subcategories,
     gameId,
     categoryId,
+    subcategoryId,
     name,
     price,
     spinsCount,
@@ -50,6 +55,7 @@ export default function PlanForm({ state, actions }: PlanFormProps) {
   const {
     setGameId,
     setCategoryId,
+    setSubcategoryId,
     setName,
     setPrice,
     setSpinsCount,
@@ -57,6 +63,11 @@ export default function PlanForm({ state, actions }: PlanFormProps) {
     handleSubmit,
     cancelEdit,
   } = actions;
+
+  // Filter subcategories belonging to the selected category
+  const filteredSubcategories = subcategories.filter(
+    (sub) => sub.categoryId === Number(categoryId)
+  );
 
   return (
     <div className="relative w-full">
@@ -105,7 +116,7 @@ export default function PlanForm({ state, actions }: PlanFormProps) {
                 Mostrar todos los juegos...
               </option>
               {games.map((g) => (
-                <option key={g.id} value={g.id} className="bg-[#090612]">
+                <option key={g.id} value={String(g.id)} className="bg-[#090612]">
                   {g.name}
                 </option>
               ))}
@@ -120,7 +131,10 @@ export default function PlanForm({ state, actions }: PlanFormProps) {
             <select
               id="categoryId"
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
+              onChange={(e) => {
+                setCategoryId(e.target.value);
+                setSubcategoryId(""); // Reset subcategory when category changes
+              }}
               disabled={isPending}
               className="w-full rounded-2xl border border-white/10 bg-[#07040d]/60 px-5 py-3.5 text-sm font-semibold tracking-wide text-white outline-none transition-all focus:border-[#8c52ff]/60 focus:bg-[#07040d]/95 focus:ring-1 focus:ring-[#8c52ff]/50 appearance-none"
               style={{
@@ -134,8 +148,37 @@ export default function PlanForm({ state, actions }: PlanFormProps) {
                 Mostrar todas las categorías...
               </option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#090612]">
+                <option key={c.id} value={String(c.id)} className="bg-[#090612]">
                   {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Subcategory Selection */}
+          <div className="flex flex-col gap-2">
+            <label htmlFor="subcategoryId" className="text-xs font-bold uppercase tracking-widest text-white/40">
+              Subcategoría Asociada (Opcional)
+            </label>
+            <select
+              id="subcategoryId"
+              value={subcategoryId}
+              onChange={(e) => setSubcategoryId(e.target.value)}
+              disabled={isPending || !categoryId}
+              className="w-full rounded-2xl border border-white/10 bg-[#07040d]/60 px-5 py-3.5 text-sm font-semibold tracking-wide text-white outline-none transition-all focus:border-[#8c52ff]/60 focus:bg-[#07040d]/95 focus:ring-1 focus:ring-[#8c52ff]/50 appearance-none disabled:opacity-40"
+              style={{
+                backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>")`,
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'right 20px center',
+                backgroundSize: '16px'
+              }}
+            >
+              <option value="" className="bg-[#090612] text-white/30">
+                Sin subcategoría (General / Aleatoria)
+              </option>
+              {filteredSubcategories.map((sub) => (
+                <option key={sub.id} value={String(sub.id)} className="bg-[#090612]">
+                  {sub.name}
                 </option>
               ))}
             </select>

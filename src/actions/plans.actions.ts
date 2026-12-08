@@ -4,6 +4,8 @@ import { plansService } from '@/services/plans.service';
 import { CreatePlansDto } from '@/types/plans.types';
 import { revalidatePath } from 'next/cache';
 
+import { resolveImageUrl } from '@/utils/images';
+
 export const createPlansAction = async (data: CreatePlansDto) => {
     try {
         const newPlans = await plansService.createPlans(data);
@@ -17,7 +19,14 @@ export const createPlansAction = async (data: CreatePlansDto) => {
 export const getPlansAction = async () => {
     try {
         const plans = await plansService.getAllPlans();
-        return { success: true, data: plans };
+        const resolvedPlans = plans.map((plan: any) => ({
+            ...plan,
+            prizes: (plan.prizes || []).map((prize: any) => ({
+                ...prize,
+                imageUrl: resolveImageUrl(prize.imageUrl),
+            })),
+        }));
+        return { success: true, data: resolvedPlans };
     } catch (error: any) {
         return { success: false, error: error.message || 'Error al obtener los planes' };
     }

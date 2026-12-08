@@ -7,7 +7,7 @@ import { QueryProvider } from '@/providers/QueryProvider';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'LuckySlot - Juego de Azar y Premios',
+  title: 'Random Fandom - Juego de Azar y Premios',
   description: 'Gira la ruleta y gana premios exclusivos.',
 };
 

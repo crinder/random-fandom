@@ -53,7 +53,7 @@ export default function PlanList({ state, actions }: PlanListProps) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AnimatePresence>
               {plans.map((plan) => (
-                <Link key={plan.id} href="/admin/prizes" className="block">
+                <Link key={plan.id} href={`/admin/prizes?planId=${plan.id}`} className="block">
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -104,6 +104,11 @@ export default function PlanList({ state, actions }: PlanListProps) {
                         {plan.category && (
                           <p className="truncate">
                             <span className="font-bold text-[#ff74c3]">Cat:</span> {plan.category.name}
+                          </p>
+                        )}
+                        {plan.subcategory && (
+                          <p className="truncate">
+                            <span className="font-bold text-[#ff74c3]">Subcat:</span> {plan.subcategory.name}
                           </p>
                         )}
                       </div>

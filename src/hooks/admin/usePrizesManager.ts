@@ -1,11 +1,13 @@
-'use client';
-
 import { useState, useEffect, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { createPrizesAction, getPrizesAction, updatePrizesAction, deletePrizesAction } from "@/actions/prizes.actions";
 import { getPlansAction } from "@/actions/plans.actions";
 import { CreatePrizesDto } from "@/types/prizes.types";
 
 export const usePrizesManager = () => {
+  const searchParams = useSearchParams();
+  const queryPlanId = searchParams.get("planId") || "";
+
   const [prizes, setPrizes] = useState<any[]>([]);
   const [plans, setPlans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -15,7 +17,7 @@ export const usePrizesManager = () => {
 
   // Form states
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [planId, setPlanId] = useState<string>("");
+  const [planId, setPlanId] = useState<string>(queryPlanId);
   const [name, setName] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [stock, setStock] = useState("10");
@@ -56,7 +58,7 @@ export const usePrizesManager = () => {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [queryPlanId]);
 
   const extractKeyFromUrl = (url: string) => {
     if (!url) return "";

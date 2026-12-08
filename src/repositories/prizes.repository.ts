@@ -16,9 +16,11 @@ export class PrizesRepository {
         });
     }
 
-    async findAll() {
+    async findAll(planId?: number) {
         return prisma.prize.findMany({
-            where: { active: true },
+            where: {
+                ...(planId ? { planId } : {})
+            },
             include: {
                 plan: {
                     include: {

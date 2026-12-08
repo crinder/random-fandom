@@ -6,8 +6,8 @@ export class SessionPrizesService {
         return sessionPrizesRepository.create(data);
     }
 
-    async getAllSessionPrizes() {
-        return sessionPrizesRepository.findAll();
+    async getAllSessionPrizes(sessionId?: number) {
+        return sessionPrizesRepository.findAll(sessionId);
     }
 }
 

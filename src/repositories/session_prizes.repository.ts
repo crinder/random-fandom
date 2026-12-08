@@ -8,9 +8,13 @@ export class SessionPrizesRepository {
         });
     }
 
-    async findAll() {
+    async findAll(sessionId?: number) {
         return prisma.sessionPrize.findMany({
-            orderBy: { id: 'asc' },
+            where: sessionId ? { sessionId } : undefined,
+            include: {
+                prize: true
+            },
+            orderBy: { id: 'desc' },
         });
     }
 

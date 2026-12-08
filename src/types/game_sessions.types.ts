@@ -5,8 +5,8 @@ export const createGameSessionSchema = z.object({
     spins_remaining: z.number({ message: 'El spins_remaining es obligatorio' }),
     spins_total: z.number({ message: 'El spins_total es obligatorio' }),
     status: z.string({ message: 'El status es obligatorio' }),
-    active: z.boolean({ message: 'El active es obligatorio' }),
-    subcategory_id: z.number({ message: 'El subcategory_id es obligatorio' }),
+    active: z.boolean({ message: 'El active es obligatorio' }).optional(),
+    subcategory_id: z.number().optional().nullable(),
     user_id: z.number({ message: 'El user_id es obligatorio' })
 });
 

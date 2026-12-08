@@ -4,12 +4,14 @@ import { useState, useEffect, useTransition } from "react";
 import { createPlansAction, getPlansAction, updatePlansAction, deletePlansAction } from "@/actions/plans.actions";
 import { getGames } from "@/actions/game.actions";
 import { getCategoriesAction } from "@/actions/categories.actions";
+import { getSubCategoriesAction } from "@/actions/subcategories.actions";
 import { CreatePlansDto } from "@/types/plans.types";
 
 export const usePlansManager = () => {
   const [plans, setPlans] = useState<any[]>([]);
   const [games, setGames] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
+  const [subcategories, setSubcategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
@@ -19,6 +21,7 @@ export const usePlansManager = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [gameId, setGameId] = useState<string>("");
   const [categoryId, setCategoryId] = useState<string>("");
+  const [subcategoryId, setSubcategoryId] = useState<string>("");
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [spinsCount, setSpinsCount] = useState("1");
@@ -60,9 +63,21 @@ export const usePlansManager = () => {
     }
   };
 
+  // Fetch active subcategories
+  const fetchSubCategories = async () => {
+    try {
+      const res = await getSubCategoriesAction();
+      if (res.success && res.data) {
+        setSubcategories(res.data.filter((sub: any) => sub.active));
+      }
+    } catch (err: any) {
+      console.error("Error al obtener las subcategorías:", err);
+    }
+  };
+
   const loadData = async () => {
     setLoading(true);
-    await Promise.all([fetchPlans(), fetchGames(), fetchCategories()]);
+    await Promise.all([fetchPlans(), fetchGames(), fetchCategories(), fetchSubCategories()]);
     setLoading(false);
   };
 
@@ -74,6 +89,7 @@ export const usePlansManager = () => {
     setEditingId(plan.id);
     setGameId(String(plan.gameId));
     setCategoryId(String(plan.categoryId));
+    setSubcategoryId(plan.subcategoryId ? String(plan.subcategoryId) : "");
     setName(plan.name);
     setPrice(String(plan.price));
     setSpinsCount(String(plan.spinsCount));
@@ -86,6 +102,7 @@ export const usePlansManager = () => {
     setEditingId(null);
     setGameId("");
     setCategoryId("");
+    setSubcategoryId("");
     setName("");
     setPrice("");
     setSpinsCount("1");
@@ -142,6 +159,7 @@ export const usePlansManager = () => {
     const payload: CreatePlansDto = {
       game_id: Number(gameId),
       category_id: Number(categoryId),
+      subcategory_id: subcategoryId ? Number(subcategoryId) : null,
       name: name.trim(),
       price: parsedPrice,
       spins_count: parsedSpins,
@@ -182,6 +200,7 @@ export const usePlansManager = () => {
       plans: filteredPlans,
       games,
       categories,
+      subcategories,
       loading,
       formError,
       formSuccess,
@@ -189,6 +208,7 @@ export const usePlansManager = () => {
       editingId,
       gameId,
       categoryId,
+      subcategoryId,
       name,
       price,
       spinsCount,
@@ -197,6 +217,7 @@ export const usePlansManager = () => {
     actions: {
       setGameId,
       setCategoryId,
+      setSubcategoryId,
       setName,
       setPrice,
       setSpinsCount,

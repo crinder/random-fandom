@@ -1,13 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import { usePrizesManager } from "@/hooks/admin/usePrizesManager";
 import PrizeForm from "@/components/admin/prizes/PrizeForm";
 import PrizeList from "@/components/admin/prizes/PrizeList";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RotateCw } from "lucide-react";
 
-export default function PrizesAdminPage() {
+function PrizesAdminContent() {
   const { state, actions } = usePrizesManager();
 
   return (
@@ -33,5 +33,18 @@ export default function PrizesAdminPage() {
         <PrizeList state={state} actions={actions} />
       </div>
     </div>
+  );
+}
+
+export default function PrizesAdminPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex min-h-[50vh] items-center justify-center text-white/30 gap-2">
+        <RotateCw className="h-6 w-6 animate-spin text-[#ff74c3]" />
+        <span className="text-xs font-bold uppercase tracking-widest">Cargando administrador...</span>
+      </div>
+    }>
+      <PrizesAdminContent />
+    </Suspense>
   );
 }

@@ -7,6 +7,7 @@ export class PlansRepository {
             data: {
                 gameId: data.game_id,
                 categoryId: data.category_id,
+                subcategoryId: data.subcategory_id,
                 name: data.name,
                 price: data.price,
                 spinsCount: data.spins_count,
@@ -18,7 +19,7 @@ export class PlansRepository {
     async findAll() {
         return prisma.plan.findMany({
             where: { active: true },
-            include: { game: true, category: true, subcategory: true },
+            include: { game: true, category: true, subcategory: true, prizes: true },
             orderBy: { id: 'asc' },
         });
     }
@@ -26,7 +27,7 @@ export class PlansRepository {
     async findById(id: number) {
         return prisma.plan.findUnique({
             where: { id },
-            include: { game: true, category: true, subcategory: true },
+            include: { game: true, category: true, subcategory: true, prizes: true },
         });
     }
 
@@ -36,6 +37,7 @@ export class PlansRepository {
             data: {
                 gameId: data.game_id,
                 categoryId: data.category_id,
+                subcategoryId: data.subcategory_id,
                 name: data.name,
                 price: data.price,
                 spinsCount: data.spins_count,

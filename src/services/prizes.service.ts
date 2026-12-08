@@ -6,8 +6,8 @@ export class PrizesService {
         return prizesRepository.create(data);
     }
 
-    async getAllPrizes() {
-        return prizesRepository.findAll();
+    async getAllPrizes(planId?: number) {
+        return prizesRepository.findAll(planId);
     }
 
     async updatePrize(id: number, data: CreatePrizesDto) {

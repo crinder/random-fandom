@@ -109,7 +109,7 @@ export default function PrizeForm({ state, actions }: PrizeFormProps) {
                 Mostrar todos los planes...
               </option>
               {plans.map((p) => (
-                <option key={p.id} value={p.id} className="bg-[#090612]">
+                <option key={p.id} value={String(p.id)} className="bg-[#090612]">
                   {p.name} - {p.game?.name || 'Juego'} ({p.category?.name || 'Cat'} {p.subcategory ? `/ ${p.subcategory.name}` : ''})
                 </option>
               ))}
